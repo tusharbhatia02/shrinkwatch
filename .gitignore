@@ -1,0 +1,8 @@
+# Python
+__pycache__/
+venv/
+*.pyc
+
+# Environment Variables (Keep this secret!)
+.env
+backend/.env
