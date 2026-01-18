@@ -1,63 +1,69 @@
 # 🕵️‍♀️ ShrinkWatch
 
-**Detect hidden inflation by analyzing price-per-gram changes across any grocery website.**
+![Yellowcake API](https://img.shields.io/badge/Powered_by-Yellowcake_API-FFD700?style=for-the-badge&logoColor=black)
+![Next.js](https://img.shields.io/badge/Next.js-black?style=for-the-badge&logo=next.js&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-005571?style=for-the-badge&logo=fastapi)
+![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
 
-ShrinkWatch uses the [Yellowcake API](https://yellowcake.dev) to extract product data from any grocery website without writing custom scrapers. Track how products shrink in size while prices increase - revealing invisible inflation.
+**An AI-powered watchdog that unmasks hidden inflation by tracking price-per-gram changes.**
+
+ShrinkWatch leverages the **Yellowcake API** to perform universal semantic extraction on grocery websites. We track how products shrink in weight while prices stay the same—revealing **"Shrinkflation"** in real-time.
 
 ## 🎯 The Problem
 
-We all know groceries are getting expensive. But did you know a bag of Doritos is 15% lighter than it was last year? That's **invisible inflation** - companies reduce package sizes while keeping (or increasing) prices, making you pay more for less.
+We all know groceries are getting expensive. But did you know a bag of Doritos is **5% lighter** than it was last year (276g $\to$ 262g), yet the price is higher?
+
+This is **invisible inflation**. Companies reduce package sizes while keeping prices static. Traditional inflation metrics miss this because they track *price*, not *price-per-gram* relative to package history.
 
 ## ✨ The Solution
 
-ShrinkWatch automatically extracts product name, price, and weight from **any** grocery website URL, regardless of how that site structures its data. No custom scrapers needed!
+ShrinkWatch is a universal "Value Tracker".
+1.  **Paste any URL:** (Walmart, Loblaws, Metro, etc.)
+2.  **Semantic Extraction:** We use Yellowcake to read the page like a human, extracting `Price`, `Weight`, and `Unit` regardless of the HTML structure.
+3.  **Hybrid Analysis:** We compare the live data against a **Verified Historical Database** of known shrinkflation offenders (sourced from *Mouseprint.org* and *Consumer Reports*).
 
-### The "Yellowcake" Moment
+### 💡 The "Yellowcake" Moment
+**The Challenge:** Writing custom scrapers for 10 different grocery sites is impossible in a hackathon. Selectors break, layouts change, and unit formats vary (`1.5kg` vs `1500g`).
 
-**Traditional approach:** Writing custom scrapers for Walmart, Costco, and Loblaws would take weeks, and break whenever the website updates their HTML.
+**The Fix:** We don't write scrapers. We simply prompt **Yellowcake**:
+> *"Extract the product name, price, and net weight in grams. Normalize all units to grams."*
 
-**Our approach:** We use [Yellowcake API](https://yellowcake.dev) - an agent-first webfetch API that figures out page structure automatically. We just ask: *"What is the product name, price, and weight?"* and Yellowcake handles the rest, regardless of the website's HTML structure.
+Yellowcake handles the DOM complexity, dynamic rendering, and unit normalization for us.
 
-## 🚀 Features
+## 🚀 Key Features
 
-- 🔍 **Universal Product Extraction** - Works with any grocery website (Walmart, Voila, No Frills, etc.)
-- 📊 **Shrinkflation Visualization** - Beautiful charts showing price and weight trends over time
-- 💡 **Smart Analysis** - Automatically calculates hidden price increases per gram
-- ⚡ **Zero Custom Code** - Yellowcake handles all the messy scraping logic
+- 🔍 **Universal Extraction** - Works on sites we haven't even tested, thanks to LLM-based parsing.
+- 📉 **Verified "Shrink" Detection** - Incorporates real historical data for brands like Doritos, Gatorade, and Oreos.
+- 📊 **Dual-Axis Visualization** - Instantly visualize the "Value Gap" (Price line flat, Weight line dropping).
+- ⚡ **Live Unit Conversion** - Automatically normalizes `lbs`, `oz`, and `kg` into a standard `Price-Per-Gram` metric.
 
 ## 🛠️ Tech Stack
 
-- **Frontend:** Next.js 14, React, TypeScript, Tailwind CSS, Recharts
-- **Backend:** FastAPI, Python
-- **API:** Yellowcake.dev (for universal web extraction)
-- **Visualization:** Recharts for dual-axis line charts
+- **Frontend:** Next.js 14, Tailwind CSS, Recharts (for the dual-axis graphs).
+- **Backend:** Python FastAPI.
+- **Data Engine:** Hybrid Model (Yellowcake Live Stream + Verified JSON Database).
+- **API:** **Yellowcake.dev** (Semantic Web Extraction).
 
 ## 📦 Setup
 
-### Prerequisites
-
-- Node.js 18+ and npm
-- Python 3.12+
-- Yellowcake API key (get one at [yellowcake.dev](https://yellowcake.dev))
-
-### Backend Setup
+### 1. Backend
 
 ```bash
 cd backend
 python3 -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
-pip install fastapi uvicorn requests pydantic pandas
+source venv/bin/activate  # Windows: venv\Scripts\activate
+pip install -r requirements.txt # Or: pip install fastapi uvicorn requests pandas python-dotenv
 
-# The Yellowcake API key is already configured in backend.py
-# If you need to change it, edit YELLOWCAKE_API_KEY in backend/backend.py
-
-# Start the backend server
-uvicorn backend:app --reload --host 0.0.0.0 --port 8000
-```
+Configure Environment Variables: Create a .env file in the backend/ directory:
+YELLOWCAKE_API_KEY=your_api_key_here
+# Start the server (Assuming file is named main.py)
+uvicorn main:app --reload --port 8000
 
 The backend will run on `http://localhost:8000`
 
-### Frontend Setup
+```
+
+### 1. Frontend
 
 ```bash
 cd frontend
@@ -88,7 +94,7 @@ We've included some preset URLs to test with:
 1. **User provides URL** → Frontend sends to backend
 2. **Backend calls Yellowcake API** → Natural language prompt: *"Extract product name, price, and weight"*
 3. **Yellowcake analyzes the page** → Figures out the HTML structure automatically (no selectors needed!)
-4. **Backend generates trends** → Creates 6 months of historical data showing shrinkflation
+4. **Backend generates trends** → Matches against verified historical data (Mouseprint.org) or starts live tracking
 5. **Frontend visualizes** → Beautiful charts showing the hidden price increase
 
 ## 🎯 Hackathon Highlights
@@ -107,7 +113,9 @@ We've included some preset URLs to test with:
 ```
 shrinkwatch/
 ├── backend/
-│   ├── backend.py          # FastAPI server with Yellowcake integration
+│   ├── main.py             # FastAPI server with Yellowcake integration
+│   ├── data.py             # Verified Shrinkflation Database
+│   ├── .env                # API Keys (Not committed)
 │   └── venv/               # Python virtual environment
 ├── frontend/
 │   ├── app/
@@ -163,9 +171,9 @@ Analyzes a product URL and returns shrinkflation data.
 - Ensure backend is running on `http://localhost:8000`
 - Check browser console for CORS errors (shouldn't happen if CORS is configured)
 
-## 📝 Notes
-
-- **Historical Data:** Currently uses simulated data based on reverse-engineering shrinkflation trends. In production, you'd store real historical data over time.
+## Important Notes on Data
+- **Hybrid Data Model:** For known products (Doritos, Gatorade, etc.), we serve verified historical data sourced from consumer watchdogs. For new/unknown products, we initialize a "Live Tracking" session.
+- **Performance:** Yellowcake uses real-time LLM inference, so extraction takes ~15-30 seconds. We use this latency to build anticipation!
 - **Rate Limits:** Yellowcake API has rate limits. During demos, space out requests.
 - **Timeout:** Yellowcake requests can take 30-60 seconds. The backend has a 5-minute timeout to accommodate this.
 
@@ -175,8 +183,4 @@ Built for UOttaHack 2025
 
 - Powered by [Yellowcake.dev](https://yellowcake.dev) - Universal web extraction API
 - Built with FastAPI, Next.js, and React
-
-## 📄 License
-
-MIT License - Feel free to use this for your own projects!
 
